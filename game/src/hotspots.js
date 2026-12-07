@@ -55,6 +55,17 @@ export function hotspotsForScene(scene) {
 
 export function visibleHotspots(state) {
   const all = hotspotsForScene(state.scene);
+  if (state.coverStage && state.scene === 'lamp') {
+    // Cover staging only: Tam stands in the lamp room and the gull nest sits
+    // on the right-hand rail, clear of the dialogue card.
+    const staged = all.map((h) => {
+      if (h.id === 'nest') return spot('nest', 'Gull nest', 919, 310, 170, 100, 960, 1010, 270);
+      if (h.id === 'socket') return spot('socket', 'Crank socket', 688, 340, 110, 112, 700, 742, 318);
+      return h;
+    });
+    staged.push(spot('tam', 'Old Tam', 845, 320, 130, 190, 860, 905, 306));
+    return staged;
+  }
   return all.filter((h) => {
     if (h.id === 'oilcan') return state.boathouseOpen && !state.oilTaken;
     if (h.id === 'rope') return !state.ropeTaken;

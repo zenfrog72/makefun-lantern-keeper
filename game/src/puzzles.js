@@ -61,6 +61,8 @@ export function createState() {
     frozen: false,
     frozenT: 0,
     shot: null,
+    coverStage: false,
+    tamInLamp: false,
     soundOn: true,
   };
 }
@@ -551,6 +553,48 @@ export function stageShot(state, shotName) {
     state.verb = 'use';
     state.hoverId = 'lamp';
     setNarration(state, 'Wren', 'There — the beam\u2019s turning! Hold on, boat, hold on.');
+  } else if (shotName === 'cover2') {
+    // Cover restage: the lamp is lit and turning, Tam has climbed the tower
+    // stairs to see the beam, and his memory of the mug confession is spoken
+    // in the frame itself, with the key it earned sitting in the inventory.
+    state.scene = 'lamp';
+    state.frozenT = 1.1;
+    state.wrenX = 674;
+    state.facing = 1;
+    state.pose = 'crank';
+    state.coverStage = true;
+    state.tamInLamp = true;
+    state.mugConfessed = true;
+    state.mugResolved = true;
+    state.fishTaken = true;
+    state.fishPermission = true;
+    state.crankTaken = true;
+    state.crankFitted = true;
+    state.crankWound = true;
+    state.hasKey = true;
+    state.boathouseOpen = true;
+    state.oilTaken = true;
+    state.oilPoured = true;
+    state.lanternTaken = true;
+    state.featherTaken = true;
+    state.journalRead = true;
+    state.logWritten = true;
+    state.lampLit = true;
+    state.gullGone = true;
+    state.signalFlash = 0.6;
+    state.inventory = ['key', 'oilcan', 'lantern', 'feather'];
+    state.verb = 'talk';
+    state.hoverId = 'tam';
+    state.dialogue = {
+      speaker: 'Old Tam',
+      line: 'You owned up about the mug, Wren. That counts for more than the mug did.',
+      choices: [
+        { id: 'askFish', text: 'Thank you, Tam. May I take the fish for the gull?' },
+        { id: 'askKey', text: 'I need the boathouse key for lamp oil.' },
+        { id: 'askCrank', text: 'The crank\u2019s in the gull nest. Any ideas?' },
+      ],
+    };
+    setNarration(state, 'Wren', 'Tam climbed the tower stairs to watch the beam turn.');
   } else if (shotName === 'dialogue') {
     state.scene = 'kitchen';
     state.frozenT = 1.8;

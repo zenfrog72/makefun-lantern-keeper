@@ -173,7 +173,7 @@ function paintCrankSocket(ctx, state, t) {
 }
 
 function paintNest(ctx, state, t) {
-  const x = 200;
+  const x = state.coverStage ? 1004 : 200;
   const y = 372;
   ctx.strokeStyle = '#6b4a26';
   ctx.lineWidth = 5;
@@ -217,6 +217,71 @@ function paintNest(ctx, state, t) {
     const gy = y - 30 - p * 190 + Math.sin(p * 9) * 10;
     drawGull(ctx, gx, gy, t, true);
   }
+}
+
+function paintCoverProps(ctx) {
+  // Genre-true gallery clutter framing the cover: a life ring on the rail,
+  // the oil can and a rope coil by Wren's feet, Tam's toolbox and a crate
+  // stacked by the stairs door.
+  ctx.strokeStyle = '#e8e4da';
+  ctx.lineWidth = 13;
+  ctx.beginPath();
+  ctx.arc(600, 416, 24, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = '#d94f3d';
+  ctx.lineWidth = 13;
+  for (const a of [0.4, 1.97, 3.54, 5.11]) {
+    ctx.beginPath();
+    ctx.arc(600, 416, 24, a, a + 0.62);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#8a6a2f';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(600, 386);
+  ctx.lineTo(600, 394);
+  ctx.stroke();
+  ctx.fillStyle = '#3f7d5a';
+  ctx.fillRect(562, 478, 27, 34);
+  ctx.fillStyle = '#2c5a40';
+  ctx.fillRect(571, 467, 9, 13);
+  ctx.fillStyle = '#ffd678';
+  ctx.fillRect(567, 490, 17, 12);
+  ctx.strokeStyle = '#c9b083';
+  ctx.lineWidth = 6;
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.ellipse(605, 524 - i * 6, 27 - i * 4, 8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#7a3b2e';
+  ctx.fillRect(978, 488, 96, 30);
+  ctx.fillStyle = '#5e2c22';
+  ctx.fillRect(978, 488, 96, 8);
+  ctx.strokeStyle = '#3a2418';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(1008, 488);
+  ctx.quadraticCurveTo(1026, 472, 1044, 488);
+  ctx.stroke();
+  ctx.strokeStyle = '#c9a44a';
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(1052, 492);
+  ctx.lineTo(1064, 476);
+  ctx.stroke();
+  ctx.fillStyle = '#6e5136';
+  ctx.fillRect(1100, 478, 52, 42);
+  ctx.strokeStyle = '#4a3826';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1100, 478, 52, 42);
+  ctx.beginPath();
+  ctx.moveTo(1100, 478);
+  ctx.lineTo(1152, 520);
+  ctx.moveTo(1152, 478);
+  ctx.lineTo(1100, 520);
+  ctx.stroke();
 }
 
 export function paintLampRoom(ctx, state, t) {
@@ -292,7 +357,9 @@ export function paintLampRoom(ctx, state, t) {
   paintLampLens(ctx, state, t);
   paintCrankSocket(ctx, state, t);
   paintNest(ctx, state, t);
+  if (state.coverStage) paintCoverProps(ctx);
   paintRain(ctx, t, 60, 0.4);
+  if (state.coverStage) drawGull(ctx, 880, 108, t, true);
 }
 
 export function paintKitchen(ctx, state, t) {

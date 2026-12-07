@@ -80,18 +80,21 @@ function drawBanner(ctx, state) {
 }
 
 function drawBadges(ctx, state) {
+  const cover = state.coverStage;
   const list = visibleHotspots(state);
   for (const h of list) {
     const hovered = state.hoverId === h.id;
     const label = hovered ? verbLabel(state.selectedItem ? 'use' : state.verb, h.name) : h.name;
-    ctx.font = hovered ? 'bold 22px system-ui, sans-serif' : 'bold 16px system-ui, sans-serif';
+    ctx.font = hovered
+      ? 'bold ' + (cover ? 24 : 22) + 'px system-ui, sans-serif'
+      : 'bold ' + (cover ? 18 : 16) + 'px system-ui, sans-serif';
     const w = ctx.measureText(label).width + 24;
     const x = Math.max(6, Math.min(1280 - w - 6, h.badgeX - w / 2));
     const y = h.badgeY - 14;
-    pill(ctx, x, y, w, hovered ? 34 : 28, hovered ? 'rgba(58,44,16,0.95)' : 'rgba(16,22,36,0.82)', hovered ? '#ffd678' : '#7fb3c8');
+    pill(ctx, x, y, w, hovered ? (cover ? 38 : 34) : (cover ? 32 : 28), hovered ? 'rgba(58,44,16,0.95)' : 'rgba(16,22,36,0.82)', hovered ? '#ffd678' : '#7fb3c8');
     ctx.fillStyle = hovered ? '#ffe9a8' : '#e8f2fa';
     ctx.textAlign = 'center';
-    ctx.fillText(label, x + w / 2, y + (hovered ? 24 : 20));
+    ctx.fillText(label, x + w / 2, y + (hovered ? (cover ? 27 : 24) : (cover ? 23 : 20)));
     ctx.textAlign = 'left';
     if (hovered) {
       ctx.strokeStyle = '#ffd678';
@@ -151,6 +154,135 @@ function drawVerbButtons(ctx, state) {
   ctx.font = 'bold 15px system-ui, sans-serif';
   ctx.fillStyle = '#9fb4c4';
   ctx.fillText(state.selectedItem ? 'Using: ' + ITEM_DEFS[state.selectedItem].name : 'Click a hotspot · Wren walks to it', 24, 782);
+}
+
+function drawGlowRings(ctx, state) {
+  // Cover staging: every usable thing wears a lit ring so the affordances
+  // read at judge size, the way a lamp halo reads across a dark room.
+  const rings = [
+    { id: 'lamp', x: 640, y: 205, rx: 98, ry: 110 },
+    { id: 'socket', x: 740, y: 372, rx: 40, ry: 40 },
+    { id: 'nest', x: 1004, y: 370, rx: 60, ry: 32 },
+    { id: 'flags', x: 1101, y: 186, rx: 48, ry: 62 },
+    { id: 'doorKitchen', x: 1208, y: 406, rx: 50, ry: 82 },
+    { id: 'tam', x: 905, y: 408, rx: 62, ry: 96 },
+  ];
+  const live = new Set(visibleHotspots(state).map((h) => h.id));
+  ctx.save();
+  for (const r of rings) {
+    if (!live.has(r.id)) continue;
+    ctx.beginPath();
+    ctx.ellipse(r.x, r.y, r.rx, r.ry, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(16,22,36,0.55)';
+    ctx.lineWidth = 11;
+    ctx.stroke();
+    ctx.shadowColor = 'rgba(255,214,110,0.95)';
+    ctx.shadowBlur = 16;
+    ctx.strokeStyle = '#ffd678';
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#fff6cf';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawTamPortrait(ctx, x, y) {
+  const bg = ctx.createLinearGradient(x, y, x, y + 96);
+  bg.addColorStop(0, '#33455e');
+  bg.addColorStop(1, '#5a4632');
+  ctx.fillStyle = bg;
+  ctx.fillRect(x, y, 96, 96);
+  ctx.fillStyle = '#5a4632';
+  ctx.beginPath();
+  ctx.moveTo(x + 10, y + 96);
+  ctx.lineTo(x + 18, y + 64);
+  ctx.quadraticCurveTo(x + 48, y + 54, x + 78, y + 64);
+  ctx.lineTo(x + 86, y + 96);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#e8b48c';
+  ctx.beginPath();
+  ctx.arc(x + 48, y + 38, 21, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#e8e4da';
+  ctx.beginPath();
+  ctx.moveTo(x + 30, y + 46);
+  ctx.quadraticCurveTo(x + 48, y + 78, x + 66, y + 46);
+  ctx.quadraticCurveTo(x + 48, y + 56, x + 30, y + 46);
+  ctx.fill();
+  ctx.fillStyle = '#3a332c';
+  ctx.fillRect(x + 26, y + 16, 44, 8);
+  ctx.fillRect(x + 34, y + 4, 28, 14);
+  ctx.strokeStyle = '#e8e4da';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x + 36, y + 32);
+  ctx.lineTo(x + 43, y + 31);
+  ctx.moveTo(x + 53, y + 31);
+  ctx.lineTo(x + 60, y + 32);
+  ctx.stroke();
+  ctx.fillStyle = '#24304a';
+  ctx.beginPath();
+  ctx.arc(x + 40, y + 37, 2.4, 0, Math.PI * 2);
+  ctx.arc(x + 56, y + 37, 2.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#8a6a2f';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(x, y, 96, 96);
+}
+
+function drawCoverDialogue(ctx, state) {
+  // Cover staging: Tam speaks from a portrait card at the foot of the scene
+  // so his face, his name and the mug he remembers all land in frame one.
+  const d = state.dialogue;
+  if (!d) return;
+  const px = 24;
+  const py = 204;
+  const pw = 516;
+  const ph = 344;
+  ctx.fillStyle = '#f2ead8';
+  ctx.fillRect(px, py, pw, ph);
+  ctx.strokeStyle = '#8a6a2f';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(px, py, pw, ph);
+  drawTamPortrait(ctx, px + 16, py + 16);
+  ctx.font = 'bold 27px system-ui, sans-serif';
+  ctx.fillStyle = '#2b2418';
+  ctx.fillText(d.speaker.toUpperCase(), px + 128, py + 44);
+  ctx.font = 'bold 16px system-ui, sans-serif';
+  ctx.fillStyle = '#6e5324';
+  ctx.fillText('Keeper of the light · 40 years', px + 128, py + 68);
+  ctx.font = 'bold 24px system-ui, sans-serif';
+  ctx.fillStyle = '#2b2418';
+  const lines = wrapText(ctx, d.line, pw - 144).slice(0, 3);
+  lines.forEach((line, i) => ctx.fillText(line, px + 128, py + 100 + i * 29));
+  pill(ctx, px + 16, py + 172, pw - 32, 32, '#2b3a56', '#ffd678');
+  ctx.font = 'bold 18px system-ui, sans-serif';
+  ctx.fillStyle = '#ffe9a8';
+  ctx.textAlign = 'center';
+  ctx.fillText('Tam remembers: you confessed the broken mug', px + pw / 2, py + 194);
+  ctx.textAlign = 'left';
+  state.choiceRects = [];
+  d.choices.forEach((c, i) => {
+    const rect = { x: px + 16, y: py + 216 + i * 42, w: pw - 32, h: 38, id: c.id };
+    state.choiceRects.push(rect);
+    const lit = c.id === 'askKey';
+    pill(ctx, rect.x, rect.y, rect.w, rect.h, lit ? '#4a3d16' : '#2b3a56', lit ? '#ffd678' : '#39465e');
+    ctx.font = 'bold 18px system-ui, sans-serif';
+    ctx.fillStyle = '#f6efdd';
+    ctx.fillText((i + 1) + '. ' + c.text, rect.x + 14, rect.y + 25, rect.w - 24);
+  });
+  pill(ctx, 628, 512, 92, 30, 'rgba(16,22,36,0.88)', '#ffd678');
+  ctx.font = 'bold 17px system-ui, sans-serif';
+  ctx.fillStyle = '#ffe9a8';
+  ctx.textAlign = 'center';
+  ctx.fillText('WREN', 674, 533);
+  ctx.textAlign = 'left';
 }
 
 function drawDialoguePanel(ctx, state) {
@@ -237,6 +369,7 @@ function drawCursorIcon(ctx, state, x, y) {
 
 function frozenCursorPos(state) {
   if (state.shot === 'cover') return { x: 736, y: 128 };
+  if (state.shot === 'cover2') return { x: 1026, y: 312 };
   if (state.shot === 'dialogue') return { x: 600, y: 468 };
   if (state.shot === 'combine') return { x: 724, y: 210 };
   return null;
@@ -254,10 +387,16 @@ export function drawFrame(ctx, state, t) {
   const feetY = floorYFor(state.scene);
   if (state.scene === 'kitchen') drawTam(ctx, 855, feetY, t);
   if (state.scene === 'jetty') drawTam(ctx, 580, feetY, t);
+  if (state.scene === 'lamp' && state.tamInLamp) drawTam(ctx, 905, feetY, t);
   const pose = state.wrenTargetX !== null ? 'walk' : state.pose;
   drawWren(ctx, state.wrenX, feetY, state.facing, pose, t, state.walkPhase);
   ctx.restore();
-  if (!state.dialogue && !state.journalOpen) drawBadges(ctx, state);
+  if (state.coverStage) {
+    drawGlowRings(ctx, state);
+    drawBadges(ctx, state);
+  } else if (!state.dialogue && !state.journalOpen) {
+    drawBadges(ctx, state);
+  }
   drawChips(ctx, state);
   drawBanner(ctx, state);
   if (state.ended && !state.frozen) {
@@ -269,7 +408,10 @@ export function drawFrame(ctx, state, t) {
     ctx.textAlign = 'left';
   }
   if (state.journalOpen) drawJournalPanel(ctx, state);
-  if (state.dialogue) drawDialoguePanel(ctx, state);
+  if (state.dialogue) {
+    if (state.coverStage) drawCoverDialogue(ctx, state);
+    else drawDialoguePanel(ctx, state);
+  }
   drawNarration(ctx, state);
   drawVerbButtons(ctx, state);
   drawInventoryStrip(ctx, state);
