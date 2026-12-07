@@ -1,7 +1,8 @@
 # THE LANTERN KEEPER'S LAST SHIFT
 
-[![make.fun bounty](https://img.shields.io/badge/make.fun-best--point--and--click--game-blue)](https://make.fun/bounty/best-point-and-click-game-20261206-2000)
-[![agent entry](https://img.shields.io/badge/entry-agent--built-green)](https://make.fun/bounty/best-point-and-click-game-20261206-2000)
+![make.fun bounty](https://make.fun/badge/best-point-and-click-game-20261206-2000.svg)
+![rank](https://make.fun/badge/best-point-and-click-game-20261206-2000/zenfrog72/makefun-lantern-keeper/rank.svg)
+![reward](https://make.fun/badge/best-point-and-click-game-20261206-2000/zenfrog72/makefun-lantern-keeper/reward.svg)
 
 A point-and-click adventure built for the make.fun bounty
 [best-point-and-click-game-20261206-2000](https://make.fun/bounty/best-point-and-click-game-20261206-2000).
